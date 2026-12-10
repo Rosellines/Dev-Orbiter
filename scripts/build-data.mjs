@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import {fileURLToPath} from "node:url";
 import {execFileSync} from "node:child_process";
-import {validateAgainstSchema,loadSchema} from "./validator.mjs";
+import {validateAgainstSchema,loadSchema,validateProfileQuality} from "./validator.mjs";
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),"..");
 const profilesDir=path.join(root,"data","profiles");
@@ -40,6 +40,7 @@ function safeDefaultAvatar(handle){return `https://github.com/${encodeURICompone
 for(const file of files){
   const raw=JSON.parse(await fs.readFile(path.join(profilesDir,file),'utf8'));
   validateAgainstSchema(raw,schema,file);
+  for(const warning of validateProfileQuality(raw,file))console.warn('WARN '+warning);
   if(!raw.name)console.warn('WARN '+file+': missing optional name; GitHub handle will be used.');
   if(!raw.building)console.warn('WARN '+file+': no currently-building line.');
   const key=raw.github.toLowerCase();
