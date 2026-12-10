@@ -19,19 +19,35 @@ function gitDate(file){
   try{
     const rel=path.relative(root,path.join('data','profiles',file));
     const out=execFileSync('git',['log','-1','--format=%cI','--',rel],{cwd:root,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-    if(out) return out.slice(0,10);
+    if(out)return out.slice(0,10);
   }catch{}
-  return new Date().toISOString().slice(0,10);
+  return null;
+}
+function isRealDate(value){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(value||''))return false;
+  const d=new Date(value+'T00:00:00Z');
+  return !Number.isNaN(d.getTime())&&d.toISOString().slice(0,10)===value;
+}
+function achievementsFor(profile){
+  const badges=[];
+  if(profile.name&&profile.bio&&profile.skills.length>=3)badges.push('profileComplete');
+  if(profile.projects.length>0)badges.push('projectShowcase');
+  if(profile.skills.length>=5)badges.push('skillConstellation');
+  if(profile.building&&!/^(something useful|your current project|what you are currently building)$/i.test(profile.building.trim()))badges.push('activeBuilder');
+  return badges;
 }
 function safeDefaultAvatar(handle){return `https://github.com/${encodeURIComponent(handle)}.png?size=160`}
 for(const file of files){
   const raw=JSON.parse(await fs.readFile(path.join(profilesDir,file),'utf8'));
   validateAgainstSchema(raw,schema,file);
+  if(!raw.name)console.warn('WARN '+file+': missing optional name; GitHub handle will be used.');
+  if(!raw.building)console.warn('WARN '+file+': no currently-building line.');
   const key=raw.github.toLowerCase();
   if(seen.has(key)) throw new Error(`${file}: duplicate GitHub handle (case-insensitive): ${raw.github}`);
   seen.add(key);
   const joinedAt=raw.joinedAt||gitDate(file);
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(joinedAt)||Number.isNaN(Date.parse(`${joinedAt}T00:00:00Z`))) throw new Error(`${file}: joinedAt must be a real YYYY-MM-DD date`);
+  if(!joinedAt)throw new Error(`${file}: joinedAt is required when Git history is unavailable; use YYYY-MM-DD.`);
+  if(!isRealDate(joinedAt))throw new Error(`${file}: joinedAt must be a real YYYY-MM-DD calendar date`);
   const normalized={
     name:raw.name||raw.github,
     github:raw.github,
@@ -43,6 +59,7 @@ for(const file of files){
     links:{GitHub:`https://github.com/${raw.github}`,...(raw.links||{})},
     projects:raw.projects||[],
     joinedAt,
+    achievements:achievementsFor({name:raw.name||raw.github,bio:raw.bio,skills:[...new Set(raw.skills)],projects:raw.projects||[],building:raw.building||''}),
     isDemo:Boolean(raw.isDemo)
   };
   profiles.push(normalized);
