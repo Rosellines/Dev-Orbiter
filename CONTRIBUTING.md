@@ -5,7 +5,7 @@ EmberBoard keeps the original Dev_Profiles spirit — fork, add yourself, open a
 ## Add your profile
 
 1. Fork this repository.
-2. Create `data/profiles/<your-github-handle>.json` using `data/profiles/_TEMPLATE.json`.
+2. Create `data/profiles/<your-github-handle>.json` using `data/profiles/_TEMPLATE.json` (one JSON object).
 3. Keep your `github` field equal to your real GitHub handle.
 4. Add 1–12 skills. Optional fields such as name, role, avatar, links, projects, and building can be included when useful.
 5. Commit and push your branch.
@@ -59,11 +59,11 @@ Minimum payload:
 {
   "github": "your-handle",
   "bio": "A short description of what you build or care about.",
-  "skills": ["JavaScript", "Open Source", "Your Skill"]
+  "skills": ["JavaScript", "Open Source"]
 }
 ```
 
-The build pipeline validates the file, fills safe defaults, records the board join date from the profile-file Git history when available, and enriches public GitHub metadata during GitHub Actions. Generated metadata is never required from contributors.
+The build pipeline validates the file, fills safe defaults, records the board join date from Git history (or an explicit `joinedAt` when Git history is unavailable), derives transparent profile achievements, and enriches public GitHub metadata during GitHub Actions. The `validate` command only checks; use `build:base` to regenerate manifests. Generated metadata is never required from contributors.
 
 ### What is enriched automatically
 
@@ -73,9 +73,25 @@ Public avatar, GitHub URL, display name, follower count, public repository count
 
 1. Fork the repository.
 2. Create `data/profiles/<github-handle>.json`.
-3. Run `npm run validate` locally.
+3. Run `npm run check` and `npm run build:base` locally.
 4. Commit and push your branch.
 5. Open a Pull Request.
 6. CI validates the profile and the merge/deploy workflow rebuilds the wall.
 
 The homepage shows the six newest contributors. The Contributors page contains the complete directory.
+
+
+## Local quality checks
+
+Run these before opening a pull request:
+
+```bash
+npm run check
+npm run validate:changed
+```
+
+New or edited profile files must not contain template placeholder text. Existing legacy profiles are reported for cleanup but are not silently rewritten. Keep personal details accurate; maintainers will not invent biographies, skills, or project claims for contributors.
+
+## Search and project discovery
+
+The directory search also indexes project names, project kinds, project URLs, and the contributor's current build. Add public project links only when you own the work or have permission to showcase it.

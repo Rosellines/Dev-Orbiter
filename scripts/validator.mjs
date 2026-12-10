@@ -25,6 +25,21 @@ function checkString(file, at, value, rules){
     if(Array.isArray(allowed) && !allowed.includes(u.protocol.replace(':',''))) fail(file,at,`URL scheme must be one of: ${allowed.join(', ')}`);
   }
 }
+const PLACEHOLDER_PATTERNS=[/^your name$/i,/^your role$/i,/^your skill$/i,/^your project$/i,/^a short line about/i,/^a short description of/i,/^replace this sentence/i,/^what you are currently/i,/^your current project$/i,/^my project is awesome$/i,/^something useful$/i];
+export function validateProfileQuality(profile,file='profile'){
+  const issues=[];
+  const check=(value,at)=>{if(typeof value==='string'&&PLACEHOLDER_PATTERNS.some(rx=>rx.test(value.trim())))issues.push(file+' '+at+': replace template placeholder text');};
+  check(profile.name,'.name');check(profile.role,'.role');check(profile.bio,'.bio');check(profile.building,'.building');
+  if(/^your-github-handle$/i.test(profile.github||''))issues.push(file+' .github: replace template placeholder handle');
+  (profile.skills||[]).forEach((v,i)=>check(v,'.skills['+i+']'));
+  (profile.projects||[]).forEach((p,i)=>{check(p.name,'.projects['+i+'].name');check(p.kind,'.projects['+i+'].kind');});
+  return issues;
+}
+export function assertProfileQuality(profile,file='profile'){
+  const issues=validateProfileQuality(profile,file);
+  if(issues.length)throw new Error(issues.join('\\n'));
+  return true;
+}
 export function validateAgainstSchema(value,schema,file='profile'){
   const at=''; checkType(file,at,value,schema.type);
   if(schema.required) for(const k of schema.required) if(!(k in value)) fail(file,`.${k}`,'is required');

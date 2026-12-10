@@ -12,6 +12,10 @@ on:
       - 'data/**'
       - 'scripts/**'
       - 'CONTRIBUTING.md'
+      - 'RELEASE_CHECKLIST.md'
+      - 'profiles.schema.json'
+      - 'package.json'
+      - 'test/**'
       - '404.html'
   workflow_dispatch:
 permissions:
@@ -33,8 +37,12 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Verify source and tests
+        run: npm run check
       - name: Generate profile manifest and public GitHub metadata
-        run: npm run build
+        run: npm run build:base
+      - name: Enrich public GitHub metadata
+        run: npm run enrich
       - name: Prepare static site
         run: |
           rm -rf _site

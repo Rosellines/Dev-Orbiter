@@ -1,18 +1,35 @@
-name: Validate profiles
+name: Validate profiles and frontend
 on:
   pull_request:
     paths:
       - 'data/profiles/**'
       - 'profiles.schema.json'
       - 'scripts/**'
+      - 'test/**'
       - 'package.json'
+      - 'app.js'
+      - 'contributors.js'
+      - 'index.html'
+      - 'contributors.html'
+      - 'styles.css'
+      - 'README.md'
+      - 'CONTRIBUTING.md'
+      - '.github/workflows/**'
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Validate and build manifest
-        run: npm run validate
+      - name: Run syntax, unit, and source-data checks
+        run: npm run check
+      - name: Validate changed profile quality
+        env:
+          GITHUB_BASE_REF: ${{ github.base_ref }}
+        run: |
+          git fetch origin "$GITHUB_BASE_REF"
+          npm run validate:changed

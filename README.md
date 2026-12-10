@@ -500,41 +500,19 @@ Use valid public URLs when possible.
 
 ### `npm run validate`
 
-Runs the base profile build:
-
-```bash
-node scripts/build-data.mjs
-```
-
-Use it when you want to validate profile input and regenerate the base manifest.
+Runs the non-writing profile validation check (`node scripts/build-data.mjs --check`). It validates source profile JSON and dates but does not regenerate manifests.
 
 ### `npm run build:base`
 
-Alias for the base build step:
-
-```bash
-node scripts/build-data.mjs
-```
+Builds and writes `data/profiles.json`, `data/site.json`, and `data/community.json`.
 
 ### `npm run enrich`
 
-Runs:
-
-```bash
-node scripts/enrich-github.mjs
-```
-
-This enriches generated profile data with public GitHub information.
+Runs `scripts/enrich-github.mjs` to enrich generated profile data with public GitHub information when GitHub Actions or `GITHUB_TOKEN` is available.
 
 ### `npm run build`
 
-Runs the complete pipeline:
-
-```bash
-node scripts/build-data.mjs && node scripts/enrich-github.mjs
-```
-
-For a full deployment-style build, this is the preferred command.
+Runs syntax checks, unit tests, source validation, base manifest generation, and GitHub enrichment.
 
 ---
 
@@ -1264,13 +1242,14 @@ Contoh lebih lengkap:
 }
 ```
 
-### Step 5 — Validasi
+### Step 5 — Validasi dan build manifest
 
 ```bash
-npm run validate
+npm run check
+npm run build:base
 ```
 
-Jika berhasil, manifest akan dibuat ulang.
+`npm run check` memvalidasi tanpa menulis file. `npm run build:base` membuat ulang manifest.
 
 ### Step 6 — Preview
 
@@ -1351,35 +1330,19 @@ Hindari memasukkan paragraf panjang sebagai skill.
 
 ### Validasi
 
-```bash
-npm run validate
-```
-
-Menjalankan:
-
-```bash
-node scripts/build-data.mjs
-```
+`npm run validate` menjalankan pemeriksaan tanpa menulis manifest (`node scripts/build-data.mjs --check`). Perintah ini memvalidasi JSON profile sumber dan tanggal.
 
 ### Base build
 
-```bash
-npm run build:base
-```
+`npm run build:base` menghasilkan `data/profiles.json`, `data/site.json`, dan `data/community.json`.
 
 ### GitHub enrichment
 
-```bash
-npm run enrich
-```
+`npm run enrich` memperkaya manifest dengan data GitHub publik ketika GitHub Actions atau `GITHUB_TOKEN` tersedia.
 
 ### Full build
 
-```bash
-npm run build
-```
-
-Full build menjalankan base build lalu enrichment GitHub.
+`npm run build` menjalankan syntax checks, unit tests, validasi sumber, base build, dan GitHub enrichment.
 
 ---
 
@@ -1750,3 +1713,27 @@ EmberBoard is built around a simple open-source idea:
 > **Fork → Tambahkan profile → Buat PR → Merge → Jadi bagian dari wall.**
 
 🔥 **EmberBoard — Code has a face. Let it glow.**
+
+
+## Current development commands
+
+Use Node.js 20 or newer.
+
+```bash
+npm run check             # syntax checks, unit tests, and source-profile validation
+npm run validate          # validate source profile JSON and joinedAt dates
+npm run validate:changed  # strict placeholder-quality gate for changed profile files
+npm run build:base        # generate static profile/site/community manifests
+npm run enrich            # enrich generated data when GitHub Actions or GITHUB_TOKEN is available
+npm run build             # checks, builds manifests, then runs enrichment
+```
+
+The `validate` command is a non-writing check (`--check`); it does not generate or update manifests. Use `build:base` or `build` when you need generated files. The build no longer substitutes the current date for missing Git history: set an explicit `joinedAt` when building from a source archive without Git metadata.
+
+### Profile achievements and discovery
+
+Achievements are derived from explicit profile data: profile completeness, project showcase, skill breadth, and a current build description. They are recognition labels, not a ranking of developer ability. Directory search indexes project names, types, and URLs as well as profile fields.
+
+### Release readiness
+
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before tagging or announcing a release.
