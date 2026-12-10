@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {loadSchema,validateAgainstSchema,validateProfileQuality,assertProfileQuality} from '../scripts/validator.mjs';
+const schema=await loadSchema(process.cwd());
+const valid={name:'Ada Developer',github:'ada-dev',role:'Frontend Engineer',bio:'I build accessible interfaces and open-source tools.',skills:['JavaScript','CSS','Open Source'],building:'an accessible component library',projects:[{name:'UI Kit',url:'https://github.com/ada-dev/ui-kit',kind:'Library'}]};
+test('accepts a structurally valid profile',()=>assert.equal(validateAgainstSchema(valid,schema,'valid.json'),true));
+test('rejects malformed GitHub handles',()=>assert.throws(()=>validateAgainstSchema({...valid,github:'bad handle'},schema,'bad.json'),/invalid format/));
+test('rejects unsupported profile fields',()=>assert.throws(()=>validateAgainstSchema({...valid,privateEmail:'x@example.com'},schema,'bad.json'),/not allowed/));
+test('detects template placeholder content',()=>assert.match(validateProfileQuality({...valid,bio:'A short line about what you build.'})[0],/placeholder/));
+test('accepts genuine profile content',()=>assert.equal(assertProfileQuality(valid,'valid.json'),true));
