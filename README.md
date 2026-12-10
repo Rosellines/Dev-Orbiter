@@ -1242,13 +1242,14 @@ Contoh lebih lengkap:
 }
 ```
 
-### Step 5 — Validasi
+### Step 5 — Validasi dan build manifest
 
 ```bash
-npm run validate
+npm run check
+npm run build:base
 ```
 
-Jika berhasil, manifest akan dibuat ulang.
+`npm run check` memvalidasi tanpa menulis file. `npm run build:base` membuat ulang manifest.
 
 ### Step 6 — Preview
 
