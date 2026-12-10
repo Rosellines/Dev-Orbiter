@@ -500,41 +500,19 @@ Use valid public URLs when possible.
 
 ### `npm run validate`
 
-Runs the base profile build:
-
-```bash
-node scripts/build-data.mjs
-```
-
-Use it when you want to validate profile input and regenerate the base manifest.
+Runs the non-writing profile validation check (`node scripts/build-data.mjs --check`). It validates source profile JSON and dates but does not regenerate manifests.
 
 ### `npm run build:base`
 
-Alias for the base build step:
-
-```bash
-node scripts/build-data.mjs
-```
+Builds and writes `data/profiles.json`, `data/site.json`, and `data/community.json`.
 
 ### `npm run enrich`
 
-Runs:
-
-```bash
-node scripts/enrich-github.mjs
-```
-
-This enriches generated profile data with public GitHub information.
+Runs `scripts/enrich-github.mjs` to enrich generated profile data with public GitHub information when GitHub Actions or `GITHUB_TOKEN` is available.
 
 ### `npm run build`
 
-Runs the complete pipeline:
-
-```bash
-node scripts/build-data.mjs && node scripts/enrich-github.mjs
-```
-
-For a full deployment-style build, this is the preferred command.
+Runs syntax checks, unit tests, source validation, base manifest generation, and GitHub enrichment.
 
 ---
 
@@ -1351,35 +1329,19 @@ Hindari memasukkan paragraf panjang sebagai skill.
 
 ### Validasi
 
-```bash
-npm run validate
-```
-
-Menjalankan:
-
-```bash
-node scripts/build-data.mjs
-```
+`npm run validate` menjalankan pemeriksaan tanpa menulis manifest (`node scripts/build-data.mjs --check`). Perintah ini memvalidasi JSON profile sumber dan tanggal.
 
 ### Base build
 
-```bash
-npm run build:base
-```
+`npm run build:base` menghasilkan `data/profiles.json`, `data/site.json`, dan `data/community.json`.
 
 ### GitHub enrichment
 
-```bash
-npm run enrich
-```
+`npm run enrich` memperkaya manifest dengan data GitHub publik ketika GitHub Actions atau `GITHUB_TOKEN` tersedia.
 
 ### Full build
 
-```bash
-npm run build
-```
-
-Full build menjalankan base build lalu enrichment GitHub.
+`npm run build` menjalankan syntax checks, unit tests, validasi sumber, base build, dan GitHub enrichment.
 
 ---
 
