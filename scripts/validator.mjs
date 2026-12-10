@@ -25,7 +25,7 @@ function checkString(file, at, value, rules){
     if(Array.isArray(allowed) && !allowed.includes(u.protocol.replace(':',''))) fail(file,at,`URL scheme must be one of: ${allowed.join(', ')}`);
   }
 }
-const PLACEHOLDER_PATTERNS=[/^your name$/i,/^your role$/i,/^your skill$/i,/^your project$/i,/^a short line about/i,/^replace this sentence/i,/^what you are currently/i,/^your current project$/i,/^my project is awesome$/i,/^something useful$/i];
+const PLACEHOLDER_PATTERNS=[/^your name$/i,/^your role$/i,/^your skill$/i,/^your project$/i,/^a short line about/i,/^a short description of/i,/^replace this sentence/i,/^what you are currently/i,/^your current project$/i,/^my project is awesome$/i,/^something useful$/i];
 export function validateProfileQuality(profile,file='profile'){
   const issues=[];
   const check=(value,at)=>{if(typeof value==='string'&&PLACEHOLDER_PATTERNS.some(rx=>rx.test(value.trim())))issues.push(file+' '+at+': replace template placeholder text');};
