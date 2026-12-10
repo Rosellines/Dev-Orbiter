@@ -63,7 +63,7 @@ Minimum payload:
 }
 ```
 
-The build pipeline validates the file, fills safe defaults, records the board join date from Git history (or an explicit `joinedAt` when Git history is unavailable), derives transparent profile achievements, and enriches public GitHub metadata during GitHub Actions. Generated metadata is never required from contributors.
+The build pipeline validates the file, fills safe defaults, records the board join date from Git history (or an explicit `joinedAt` when Git history is unavailable), derives transparent profile achievements, and enriches public GitHub metadata during GitHub Actions. The `validate` command only checks; use `build:base` to regenerate manifests. Generated metadata is never required from contributors.
 
 ### What is enriched automatically
 
@@ -73,7 +73,7 @@ Public avatar, GitHub URL, display name, follower count, public repository count
 
 1. Fork the repository.
 2. Create `data/profiles/<github-handle>.json`.
-3. Run `npm run validate` locally.
+3. Run `npm run check` and `npm run build:base` locally.
 4. Commit and push your branch.
 5. Open a Pull Request.
 6. CI validates the profile and the merge/deploy workflow rebuilds the wall.
