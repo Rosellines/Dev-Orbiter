@@ -30,6 +30,7 @@ function isRealDate(value){
 }
 function achievementsFor(profile){
   const badges=[];
+  if(!profile.qualityClean)return badges;
   if(profile.name&&profile.bio&&profile.skills.length>=3)badges.push('profileComplete');
   if(profile.projects.length>0)badges.push('projectShowcase');
   if(profile.skills.length>=5)badges.push('skillConstellation');
@@ -49,6 +50,7 @@ for(const file of files){
   const joinedAt=raw.joinedAt||gitDate(file);
   if(!joinedAt)throw new Error(`${file}: joinedAt is required when Git history is unavailable; use YYYY-MM-DD.`);
   if(!isRealDate(joinedAt))throw new Error(`${file}: joinedAt must be a real YYYY-MM-DD calendar date`);
+  const qualityClean=validateProfileQuality(raw,file).length===0;
   const normalized={
     name:raw.name||raw.github,
     github:raw.github,
@@ -56,11 +58,11 @@ for(const file of files){
     avatar:raw.avatar||safeDefaultAvatar(raw.github),
     bio:raw.bio,
     skills:[...new Set(raw.skills)],
-    building:raw.building||'something useful',
+    building:raw.building||'Not specified',
     links:{GitHub:`https://github.com/${raw.github}`,...(raw.links||{})},
     projects:raw.projects||[],
     joinedAt,
-    achievements:achievementsFor({name:raw.name||raw.github,bio:raw.bio,skills:[...new Set(raw.skills)],projects:raw.projects||[],building:raw.building||''}),
+    achievements:achievementsFor({name:raw.name||raw.github,bio:raw.bio,skills:[...new Set(raw.skills)],projects:raw.projects||[],building:raw.building||'',qualityClean}),
     isDemo:Boolean(raw.isDemo)
   };
   profiles.push(normalized);
