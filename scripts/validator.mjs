@@ -30,6 +30,7 @@ export function validateProfileQuality(profile,file='profile'){
   const issues=[];
   const check=(value,at)=>{if(typeof value==='string'&&PLACEHOLDER_PATTERNS.some(rx=>rx.test(value.trim())))issues.push(file+' '+at+': replace template placeholder text');};
   check(profile.name,'.name');check(profile.role,'.role');check(profile.bio,'.bio');check(profile.building,'.building');
+  if(/^your-github-handle$/i.test(profile.github||''))issues.push(file+' .github: replace template placeholder handle');
   (profile.skills||[]).forEach((v,i)=>check(v,'.skills['+i+']'));
   (profile.projects||[]).forEach((p,i)=>{check(p.name,'.projects['+i+'].name');check(p.kind,'.projects['+i+'].kind');});
   return issues;
