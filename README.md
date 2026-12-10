@@ -1750,3 +1750,27 @@ EmberBoard is built around a simple open-source idea:
 > **Fork → Tambahkan profile → Buat PR → Merge → Jadi bagian dari wall.**
 
 🔥 **EmberBoard — Code has a face. Let it glow.**
+
+
+## Current development commands
+
+Use Node.js 20 or newer.
+
+```bash
+npm run check             # syntax checks, unit tests, and source-profile validation
+npm run validate          # validate source profile JSON and joinedAt dates
+npm run validate:changed  # strict placeholder-quality gate for changed profile files
+npm run build:base        # generate static profile/site/community manifests
+npm run enrich            # enrich generated data when GitHub Actions or GITHUB_TOKEN is available
+npm run build             # checks, builds manifests, then runs enrichment
+```
+
+The `validate` command is a non-writing check (`--check`); it does not generate or update manifests. Use `build:base` or `build` when you need generated files. The build no longer substitutes the current date for missing Git history: set an explicit `joinedAt` when building from a source archive without Git metadata.
+
+### Profile achievements and discovery
+
+Achievements are derived from explicit profile data: profile completeness, project showcase, skill breadth, and a current build description. They are recognition labels, not a ranking of developer ability. Directory search indexes project names, types, and URLs as well as profile fields.
+
+### Release readiness
+
+See [RELEASE_CHECKLIST.md](RELEASE_CHECKLIST.md) before tagging or announcing a release.
