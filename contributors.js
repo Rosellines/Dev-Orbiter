@@ -1,9 +1,9 @@
-const state={profiles:[],filtered:[],selectedSkill:'All skills',query:'',theme:storageGet('ember-theme','dark'),page:1,perPage:6,sort:'newest',motion:storageGet('ember-motion','full')};
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#039;','"':'&quot;'}[c]));
 const safeUrl=v=>{try{const raw=String(v||'').trim();if(!raw||raw==='#')return '#';const u=new URL(raw,location.href);const localHttp=u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname);return u.protocol==='https:'||localHttp||u.protocol==='mailto:'?u.href:'#'}catch{return '#'}};
 const storageGet=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
 const storageSet=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
+const state={profiles:[],filtered:[],selectedSkill:'All skills',query:'',theme:storageGet('ember-theme','dark'),page:1,perPage:6,sort:'newest',motion:storageGet('ember-motion','full')};
 const isTypingTarget=el=>{const tag=el?.tagName?.toLowerCase();return tag==='input'||tag==='textarea'||tag==='select'||el?.isContentEditable};
 const profileUrl=github=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('profile',github);return u.href};
 const copyText=async value=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return true}const ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}};
@@ -41,5 +41,4 @@ function setup(){
   const t=$('#orbitTrail');if(t&&!t.children.length)t.innerHTML=Array.from({length:7},()=>'<i></i>').join('');
   window.addEventListener('scroll',()=>{const h=document.documentElement.scrollHeight-innerHeight;$('#scrollProgress').style.width=`${h>0?(scrollY/h)*100:0}%`},{passive:true});
 }
-setup();load();
 setup();load();
