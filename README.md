@@ -216,21 +216,25 @@ npx serve .
 
 Then open the URL printed by the server.
 
-### 3. Generate the profile manifest
+### 3. Validate source profiles
 
-Before testing profile data changes, run:
+Run the non-writing validation check:
 
 ```bash
 npm run validate
 ```
 
-This executes:
+This executes `node scripts/build-data.mjs --check` and does not regenerate files.
+
+### 4. Generate the profile manifest
+
+To write the generated manifests locally, run:
 
 ```bash
-node scripts/build-data.mjs
+npm run build:base
 ```
 
-### 4. Build and enrich
+### 5. Build and enrich
 
 To run the complete data pipeline:
 
@@ -393,15 +397,16 @@ A richer profile can look like:
 }
 ```
 
-### Step 5 — Validate
+### Step 5 — Validate and generate
 
-Run:
+Run the checks, then generate the local manifests:
 
 ```bash
-npm run validate
+npm run check
+npm run build:base
 ```
 
-If validation succeeds, the generated manifest should be updated locally.
+`npm run validate` only checks source data; it does not write generated files.
 
 ### Step 6 — Inspect the result
 
@@ -416,7 +421,7 @@ Open the homepage and contributor directory.
 ### Step 7 — Commit
 
 ```bash
-git add data/profiles/your-github-handle.json data/profiles.json data/community.json
+git add data/profiles/your-github-handle.json
 git commit -m "feat: add your-github-handle profile"
 ```
 
@@ -647,11 +652,7 @@ scripts/**
 package.json
 ```
 
-The workflow installs Node 20 and runs:
-
-```bash
-npm run validate
-```
+The workflow installs Node 20 and runs `npm run check` plus `npm run validate:changed`. The first command checks syntax, unit tests, and all source profiles; the second applies strict profile-quality checks to changed profile files.
 
 ### Recommended contributor flow
 
@@ -1103,10 +1104,19 @@ cd REPOSITORY
 ### 2. Validasi data
 
 ```bash
-npm run validate
+npm run check
+npm run validate:changed
 ```
 
-### 3. Jalankan server lokal
+`npm run validate` hanya memeriksa data dan tidak membuat manifest.
+
+### 3. Generate manifest lokal
+
+```bash
+npm run build:base
+```
+
+### 4. Jalankan server lokal
 
 ```bash
 npx serve .
@@ -1114,7 +1124,7 @@ npx serve .
 
 Buka URL yang diberikan oleh server.
 
-### 4. Jalankan full build
+### 5. Jalankan full build
 
 ```bash
 npm run build
