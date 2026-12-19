@@ -3,7 +3,9 @@ const esc=s=>String(s??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const safeUrl=v=>{try{const raw=String(v||'').trim();if(!raw||raw==='#')return '#';const u=new URL(raw,location.href);const localHttp=u.protocol==='http:'&&['localhost','127.0.0.1','[::1]'].includes(u.hostname);return u.protocol==='https:'||localHttp||u.protocol==='mailto:'?u.href:'#'}catch{return '#'}};
 const storageGet=(key,fallback='')=>{try{return localStorage.getItem(key)??fallback}catch{return fallback}};
 const storageSet=(key,value)=>{try{localStorage.setItem(key,value)}catch{}};
-const state={profiles:[],filtered:[],selectedSkill:'All skills',query:'',theme:storageGet('ember-theme','dark'),page:1,perPage:6,sort:'newest',motion:storageGet('ember-motion','full')};
+const sortOptions=new Set(['newest','aura','stars','followers','repos','projects','name']);
+const storedSort=storageGet('ember-sort','newest');
+const state={profiles:[],filtered:[],selectedSkill:'All skills',query:'',theme:storageGet('ember-theme','dark'),page:1,perPage:6,sort:sortOptions.has(storedSort)?storedSort:'newest',motion:storageGet('ember-motion','full')};
 const isTypingTarget=el=>{const tag=el?.tagName?.toLowerCase();return tag==='input'||tag==='textarea'||tag==='select'||el?.isContentEditable};
 const profileUrl=github=>{const u=new URL(location.href);u.search='';u.hash='';u.searchParams.set('profile',github);return u.href};
 const copyText=async value=>{try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);return true}const ta=document.createElement('textarea');ta.value=value;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const ok=document.execCommand('copy');ta.remove();return ok}catch{return false}};
